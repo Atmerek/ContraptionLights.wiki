@@ -1,28 +1,26 @@
-# Light colours
+Coloured light gives every light-emitting block a hue of its own. A torch glows warm, a soul lantern blue, a redstone torch red, and overlapping lights blend. It is off by default and is enabled with `enableColoredLight` in the client config, which also appears in Sodium's Video Settings.
 
-Contraption Lights can make every glowing block light the world in its own colour. A torch glows warm, a soul lantern blue, a redstone torch red, and overlapping lights blend. This wiki documents how a colour is decided and the three ways to give a block one of your own.
+This wiki documents how a colour is chosen and the three ways to specify one.
 
-Coloured light is off by default. Turn on `enableColoredLight` in the client config, or in Video Settings if you use Sodium.
+## Sources of a colour
 
-## Which method do I need
-
-| You want to | Use |
+| Requirement | Source |
 | --- | --- |
-| Colour a block, or a whole family of blocks, by id or block tag | [Resource pack colours](Resource-Pack-Colours) |
-| Colour a blockstate differently from its neighbours in the same block | [Resource pack colours](Resource-Pack-Colours), `state` field |
-| Make a block fade between colours over time | [Resource pack colours](Resource-Pack-Colours), `cycle` |
-| Colour a light that has no block behind it, such as a flashlight from another mod | [Resource pack colours](Resource-Pack-Colours), `behavior` |
-| Colour a block whose colour lives in block entity data, an item it holds, or a machine it is attached to | [Java API](Java-API) |
-| Understand why a block already glows the colour it does | [How colours work](How-Colours-Work) |
+| A block, or a family of blocks, matched by id or block tag | [Resource pack colours](Resource-Pack-Colours) |
+| One blockstate coloured differently from others of the same block | [Resource pack colours](Resource-Pack-Colours), the `state` field |
+| A colour that moves over time | [Resource pack colours](Resource-Pack-Colours), `cycle` |
+| A light with no block behind it, such as another mod's flashlight | [Resource pack colours](Resource-Pack-Colours), `behavior` |
+| A colour held in block entity data, in an item, or in an attached machine | [Java API](Java-API) |
+| The colour a block already has, and the reason for it | [How colours work](How-Colours-Work) |
 
-The resource pack route needs no dependency on this mod, no Java, and no coordination: a mod can ship the file inside its own jar and it is picked up if a player happens to install both. Reach for the Java API only when the colour cannot be written down as a function of the blockstate.
+The resource pack route requires no dependency, no Java and no coordination. A mod may ship the file inside its own jar, where it takes effect only if both mods are installed. The Java API exists for colours that cannot be expressed as a function of the blockstate.
 
 ## Pages
 
-- **[How colours work](How-Colours-Work)** covers what a colour actually means to the mod, the order every source is consulted in, how a colour is guessed for blocks nothing has claimed, and the settings that change all of it.
-- **[Resource pack colours](Resource-Pack-Colours)** is the full reference for the JSON format: every field, how competing entries are resolved, cycling colours, behaviour lights, and what happens to a broken entry.
-- **[Java API](Java-API)** is the reference for supplying a colour from code.
+- [How colours work](How-Colours-Work): what a colour means to the mod, the order sources are consulted in, derivation from textures, and the settings involved.
+- [Resource pack colours](Resource-Pack-Colours): the JSON format in full, with matching rules, cycles, behaviour lights and error handling.
+- [Java API](Java-API): supplying a colour from code.
 
-## Reporting a wrong colour
+## Incorrect colours
 
-Open an issue at [Atmerek/ContraptionLights](https://github.com/Atmerek/ContraptionLights/issues) with the block and a screenshot. If a block from another mod looks wrong rather than every block looking wrong, the mod most likely has no colour on file for it and is guessing from its texture, which [How colours work](How-Colours-Work) explains.
+Reports go to the [issue tracker](https://github.com/Atmerek/ContraptionLights/issues). A single block being wrong, rather than every block, usually means no colour is on file for it and one is being derived from its texture, as described in [How colours work](How-Colours-Work).
