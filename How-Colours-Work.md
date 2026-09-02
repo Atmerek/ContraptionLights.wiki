@@ -15,12 +15,14 @@ A colour is quantised to 4 bits per channel relative to its own brightest channe
 For a placed block, the first source to produce an answer wins.
 
 1. **Coloured light disabled.** Every light is white and nothing below is consulted.
-2. **A Java provider registered for the block.** Most recently registered first, then catch-all providers. See [Java API](Java-API).
-3. **Substitution for a block whose light belongs to something it holds:** a copycat glows the colour of its material, a Create placard the colour of the item on it, a wall lantern the colour of the lantern rather than its bracket. The steps below then run against the held block.
-4. **A cycling palette entry**, if `animatedLightColors` is enabled. See [cycling colours](Resource-Pack-Colours#cycling-colours).
+2. **A cycling palette entry**, if `animatedLightColors` is enabled. See [cycling colours](Resource-Pack-Colours#cycling-colours).
+3. **A Java provider registered for the block.** Most recently registered first, then catch-all providers. See [Java API](Java-API).
+4. **Substitution for a block whose light belongs to something it holds:** a copycat glows the colour of its material, a Create placard the colour of the item on it, a wall lantern the colour of the lantern rather than its bracket. The steps below then run against the held block.
 5. **A fixed palette entry**, from the mod's own vanilla file or from any resource pack or mod that ships one. See [Resource pack colours](Resource-Pack-Colours).
 6. **Derivation from the block's texture**, if `deriveColorFromTexture` is enabled and nothing above matched.
 7. **A warm torch glow**, `#FF914D`, identical to the colour the `warm` keyword produces.
+
+Substitution at step 4 is also applied before the cycle lookup at step 2, so a copycat whose material has a cycling entry cycles. The provider at step 3 is consulted with the block as placed, before any substitution.
 
 Every light-emitting vanilla block has a palette entry at step 5, so steps 6 and 7 apply to modded blocks only.
 

@@ -67,6 +67,8 @@ The second method is consulted in place of the first when the block is riding a 
 
 Providers are consulted in reverse registration order, most recent first, with per-block providers before catch-all ones. The first to return anything other than `PASS` wins.
 
+A [cycling entry](Resource-Pack-Colours#cycling-colours) for the same block outranks a provider, the cycle being resolved before any provider is consulted. Every other palette entry ranks below. See [resolution order](How-Colours-Work#resolution-order).
+
 ## Provider contract
 
 **Called from the chunk building threads.** A provider must be thread safe, must not modify the world, and must return quickly. It is invoked once per light-emitting block per section rebuild, which makes it a hot path: a map lookup and a field read is the appropriate shape, traversing a structure is not.
