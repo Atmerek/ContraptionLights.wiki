@@ -4,13 +4,29 @@ The API is the package `xyz.atmerek.contraptionlights.api` in its entirety. Noth
 
 ## Depending on the API
 
-Contraption Lights publishes no maven, so the jar goes on the compile classpath directly. It is required at compile time only.
+The jar comes from the Modrinth maven, and is required at compile time only.
 
 ```gradle
+repositories {
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = "Modrinth"
+                url = "https://api.modrinth.com/maven"
+            }
+        }
+        filter {
+            includeGroup("maven.modrinth")
+        }
+    }
+}
+
 dependencies {
-    compileOnly files("libs/contraption-lights-neoforge-1.21.1-<version>.jar")
+    compileOnly "maven.modrinth:contraption-lights:1.5.0-beta.5.1"
 }
 ```
+
+The coordinate's version is the version number as it appears on the [versions page](https://modrinth.com/mod/contraption-lights/versions).
 
 The dependency is declared optional, so the dependent mod still loads without it:
 
@@ -47,7 +63,7 @@ Registration belongs in client setup, after the block registry is populated.
 | --- | --- |
 | `registerLightColor(Block, LightColorProvider)` | Colours one block. |
 | `registerLightColor(LightColorProvider)` | Consulted for every light-emitting block, after any provider registered for that block in particular. |
-| `lightColorChanged(Level, BlockPos)` | Redraws that position immediately. Optional; see [colour changes](#colour-changes). |
+| `lightColorChanged(Level, BlockPos)` | Reports that the colour at a position has changed. Required whenever a colour can change without the block changing; see [colour changes](#colour-changes). |
 
 ## LightColorProvider
 
@@ -75,17 +91,31 @@ A [cycling entry](Resource-Pack-Colours#cycling-colours) for the same block outr
 
 **The position may not be loaded.** Reading a block entity being replaced on another thread can throw. A provider that throws is logged once and then treated as `PASS` for that block, so a fault degrades to a wrong colour rather than a crash. That is a backstop, not a substitute for handling the case.
 
-**The colour must be stable.** A colour that moves of its own accord forces a rebuild of the surrounding chunk each time the change is observed. Moving colours belong in a JSON [cycle](Resource-Pack-Colours#cycling-colours), which changes colour with no rebuild at all.
+**The colour must be stable.** A colour that moves of its own accord has to be reported at every step, and each report rebuilds the surrounding sections. Moving colours belong in a JSON [cycle](Resource-Pack-Colours#cycling-colours), which changes colour with no rebuild at all.
 
 **Colour only.** A provider determines the colour of a light, never its brightness or its existence. A light level held in block entity data is a separate mechanism, served by the auxiliary light manager rather than by this API.
 
 ## Colour changes
 
-A change to block entity data is not a block change, so nothing would ordinarily redraw the surrounding chunk and the light would retain its previous colour.
+A change to block entity data is not a block change. Nothing marks the surrounding sections for a redraw, so a light whose colour lives in block data keeps its previous colour until something unrelated happens to rebuild the section, which on a settled base can be a very long time.
 
-No action is required for that. Every position at which a provider supplied a colour is recorded and rechecked approximately once a second; when the answer differs, the surrounding sections are redrawn. The recheck is spread across ticks, and positions whose block has changed or stopped emitting are dropped as they are visited.
+**Reporting the change is the responsibility of the mod that owns the block.** Nothing is polled, and a provider that returns a new colour without saying so is simply not consulted again.
 
-`lightColorChanged(level, pos)` makes a change immediate rather than within a second. It is intended for the site that already handles the change, and costs nothing when the colour turns out to be unchanged.
+`lightColorChanged(level, pos)` marks the surrounding sections for a redraw. The reach comes from the block's own light level, and a block riding a Sable sub-level is covered as well. Repeat calls where the colour turns out to be unchanged return without doing anything, so the call belongs at every site that might have altered the colour rather than only at the one that certainly did. `onDataPacket` is the usual site, a colour arriving from the server being the usual case.
+
+```java
+@Override
+public void onDataPacket(Connection connection, ClientboundBlockEntityDataPacket packet, HolderLookup.Provider registries) {
+    super.onDataPacket(connection, packet, registries);
+    if (Compat.CONTRAPTION_LIGHTS) {
+        MyLightColors.colorChanged(level, worldPosition);
+    }
+}
+```
+
+The call goes through the same isolated class that registers the provider, guarded by the cached presence check, for the reason given in [depending on the API](#depending-on-the-api).
+
+A colour that depends only on the blockstate needs none of this. A blockstate change is a block change and redraws on its own, which covers a light level driven by `Properties.lightLevel` and any colour written as a blockstate property.
 
 ## Limits
 
