@@ -48,8 +48,8 @@ Disabling `deriveColorFromTexture` replaces this step with the warm glow at step
 | `deriveColorFromTexture` | on | Whether step 6 runs at all. |
 | `animatedLightColors` | on | Whether cycling colours move. Off holds each at the average of its own colours. |
 
-All five apply immediately, without a world reload.
+All five apply immediately, without a world reload. They live in `config/contraptionlights-client.toml`, and in Sodium's Video Settings where Sodium is installed.
 
 ## Coverage
 
-Coloured light is not restricted to blocks in the world. It applies to block entities, particles, held items, entities lit through LambDynamicLights, contraptions, Create kinetics and other Flywheel-rendered geometry, and blocks inside a Sable physics contraption. The resolution order above governs all of them, with two exceptions: a block riding a Create contraption resolves from its saved data rather than a live block entity, and a light with no block behind it uses [behaviour entries](Resource-Pack-Colours#lights-with-no-block).
+Coloured light is not restricted to blocks in the world. It applies to block entities, particles, held items, entities lit through LambDynamicLights, contraptions, Create kinetics and other Flywheel-rendered geometry, and blocks inside a Sable physics contraption. The resolution order above governs all of them, with three exceptions: a block riding a Create contraption resolves from its saved data rather than a live block entity, a light coming from an entity or from an item resolves from [entity and item entries](Resource-Pack-Colours#entities-and-items), and a light with no block behind it uses [behaviour entries](Resource-Pack-Colours#lights-with-no-block).

@@ -2,6 +2,10 @@ A [resource pack entry](Resource-Pack-Colours) matches on the block and its bloc
 
 The API is the package `xyz.atmerek.contraptionlights.api` in its entirety. Nothing else in the mod is API, and everything else may move without notice.
 
+It is client side in full. Nothing in the package may be reached from a dedicated server, where the classes it leads to do not exist.
+
+Coloured light is also off by default, and a provider is consulted only while it is on. Testing one starts with `enableColoredLight`, in `config/contraptionlights-client.toml` or in Sodium's Video Settings.
+
 ## Depending on the API
 
 The jar comes from the Modrinth maven, and is required at compile time only.
@@ -22,7 +26,7 @@ repositories {
 }
 
 dependencies {
-    compileOnly "maven.modrinth:contraption-lights:1.5.0-beta.5.1"
+    compileOnly "maven.modrinth:contraption-lights:1.5.0-beta.6"
 }
 ```
 
@@ -38,10 +42,19 @@ ordering = "NONE"
 side = "CLIENT"
 ```
 
-Every reference to the API must be confined to a single class, reached only after a presence check. Loading a class links the types it names, so a check written inside the class that uses the API executes too late and raises `NoClassDefFoundError` first.
+Every reference to the API must be confined to a single class in the dependent mod, reached only after a presence check. Loading a class links the types it names, so a check written inside the class that uses the API executes too late and raises `NoClassDefFoundError` first.
+
+The examples on this page use two classes belonging to the dependent mod, neither of them supplied by Contraption Lights. `MyLightColors` is the isolated class, the only one that names an API type. `ModCompat` holds the presence check, and must not mention the API at all, since it is read from places that run whether Contraption Lights is installed or not.
 
 ```java
-if (ModList.get().isLoaded("contraptionlights")) {
+public final class ModCompat {
+
+    public static final boolean CONTRAPTION_LIGHTS = ModList.get().isLoaded("contraptionlights");
+}
+```
+
+```java
+if (ModCompat.CONTRAPTION_LIGHTS) {
     MyLightColors.register();
 }
 ```
@@ -49,15 +62,24 @@ if (ModList.get().isLoaded("contraptionlights")) {
 ## Registration
 
 ```java
-ContraptionLightsApi.registerLightColor(MY_LAMP.get(), (level, pos, state) -> {
-    if (level.getBlockEntity(pos) instanceof MyLampBlockEntity lamp) {
-        return lamp.getGlowColor();
+public final class MyLightColors {
+
+    public static void register() {
+        ContraptionLightsApi.registerLightColor(MY_LAMP.get(), (level, pos, state) -> {
+            if (level.getBlockEntity(pos) instanceof MyLampBlockEntity lamp) {
+                return lamp.getGlowColor();
+            }
+            return LightColorProvider.PASS;
+        });
     }
-    return LightColorProvider.PASS;
-});
+
+    public static void colorChanged(Level level, BlockPos pos) {
+        ContraptionLightsApi.lightColorChanged(level, pos);
+    }
+}
 ```
 
-Registration belongs in client setup, after the block registry is populated.
+That is the whole isolated class: one method called once at startup, and one called whenever a colour changes. `register()` belongs in `FMLClientSetupEvent`, by which point the block registry is populated, and it is the guarded call shown above that goes there rather than the class itself.
 
 | Call | Effect |
 | --- | --- |
@@ -107,18 +129,18 @@ A change to block entity data is not a block change. Nothing marks the surroundi
 @Override
 public void onDataPacket(Connection connection, ClientboundBlockEntityDataPacket packet, HolderLookup.Provider registries) {
     super.onDataPacket(connection, packet, registries);
-    if (Compat.CONTRAPTION_LIGHTS) {
+    if (ModCompat.CONTRAPTION_LIGHTS) {
         MyLightColors.colorChanged(level, worldPosition);
     }
 }
 ```
 
-The call goes through the same isolated class that registers the provider, guarded by the cached presence check, for the reason given in [depending on the API](#depending-on-the-api).
+The block entity is a class of the dependent mod that names no API type, so it calls `MyLightColors` rather than the API itself, behind the same cached presence check. Both are that mod's own classes, defined under [depending on the API](#depending-on-the-api).
 
 A colour that depends only on the blockstate needs none of this. A blockstate change is a block change and redraws on its own, which covers a light level driven by `Properties.lightLevel` and any colour written as a blockstate property.
 
 ## Limits
 
-A provider is consulted for a **placed block**, and for a block riding a Create contraption through the second method. Light originating from an item never reaches a provider: an item held in hand, in an item frame, or lying on the ground resolves from the block form of that item, with no position and no block entity to read. Such a light takes its colour from the palette, so a block whose colour lives in block data glows its palette colour while carried and its provider colour once placed.
+A provider is consulted for a **placed block**, and for a block riding a Create contraption through the second method. Light originating from an item never reaches a provider: an item held in hand, in an item frame, or lying on the ground resolves from the block form of that item, with no position and no block entity to read. Such a light takes its colour from the palette, so a block whose colour lives in block data glows its palette colour while carried and its provider colour once placed. An [item entry](Resource-Pack-Colours#entities-and-items) is what colours the carried form.
 
 There is no means of unregistering. A provider registered during client setup persists for the session, which is the only lifetime intended for it.
