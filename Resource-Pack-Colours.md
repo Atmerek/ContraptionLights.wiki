@@ -65,14 +65,14 @@ Every entry names exactly one target, and naming two is an error.
 
 | Field | Required | Meaning |
 | --- | --- | --- |
-| `color` | one of these two | `#RRGGBB`, the keywords `warm` or `white`, the keyword `rainbow`, or a cycle object. See [cycling colours](#cycling-colours). |
+| `color` | one of these two | `#RRGGBB` or `#RGB`, the keywords `warm` or `white`, the keyword `rainbow`, or a cycle object. See [cycling colours](#cycling-colours). |
 | `from_texture` | one of these two | A texture id to measure in place of an explicit colour, for cases where the emissive sprite is known but its colour is not. Averaged by the procedure in [derivation from a texture](How-Colours-Work#derivation-from-a-texture), so a largely grey sprite resolves to white. `block` entries only. |
 | `state` | no | Restricts the entry to blocks whose blockstate properties hold these values. Values are written as strings, numbers and booleans included. `block` entries only. |
 | `condition` | no | Restricts the entry to a setting being enabled. The only condition is `colorful_candles`. `block` entries only. |
 | `emission` | no | Which of two lit items an entity holds decides its colour. 1 to 15, default 8. `item` entries only. |
 | `priority` | no | Breaks ties between entries of equal specificity. Higher wins, default 0. |
 
-`#RRGGBB` must be exactly six hex digits. The leading `#` is optional.
+A colour is either six hex digits or three, each of the three standing for a repeated pair, so `#F80` and `#FF8800` are the same colour. The leading `#` is optional. Three digits are enough for any colour the mod can store, the light being quantised to four bits a channel.
 
 Only the hue is used, and the value is normalised as it is read, so `#884422` and `#FF8844` are stored identically. See [a colour is a hue](How-Colours-Work#a-colour-is-a-hue-not-a-brightness).
 
@@ -188,7 +188,7 @@ Rejection cases:
 - An unknown block, entity type or item id, so that a typo does not silently do nothing. `required_mods` never makes such an id acceptable, it removes the situation instead, by dropping the whole file before any id is looked up.
 - A `state` naming a property the block does not have, or a value that property cannot take.
 - An entry with neither `color` nor `from_texture`, or with no `color` where `from_texture` does not apply.
-- A `color` that is not six hex digits, a keyword, or a cycle object.
+- A `color` that is not six or three hex digits, a keyword, or a cycle object.
 - A `period` of zero or less.
 - An `emission` outside 1 to 15.
 - An unknown `condition`, or an unknown `special`.

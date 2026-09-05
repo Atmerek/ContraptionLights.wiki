@@ -26,7 +26,7 @@ repositories {
 }
 
 dependencies {
-    compileOnly "maven.modrinth:contraption-lights:1.5.0-beta.6"
+    compileOnly "maven.modrinth:contraption-lights:1.5.0"
 }
 ```
 
@@ -97,7 +97,7 @@ default int lightColor(BlockState state, @Nullable CompoundTag nbt) {
 }
 ```
 
-The return is `0xRRGGBB`, or `PASS` to decline and defer to the ordinary lookup. `PASS` is 0, which is why pure black cannot be returned: it would be indistinguishable from declining, and a black light has no meaning.
+The return is `0xRRGGBB`, or `PASS` to decline and defer to the ordinary lookup. `PASS` is -1, a value no colour computed from block data can land on, so every value in the `0xRRGGBB` range stays available. `PASS` was 0 in the 1.5.0 betas, where it collided with pure black; a mod compiled against one of those must be rebuilt, since the constant is inlined at compile time.
 
 Only the hue of the return is used. It is normalised so its brightest channel is full, and the block's light level determines range. The value does not pass through the saturation boost applied during [texture derivation](How-Colours-Work#derivation-from-a-texture), a returned colour being authoritative.
 
