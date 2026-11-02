@@ -1,3 +1,7 @@
+### Setup
+
+- [Options](Options)
+
 ### Light colours
 
 - [Home](Home)
