@@ -126,7 +126,7 @@ The ember shard also loses to a plain torch, whose 14 is the torch block's own l
 
 ## Special lights
 
-A `special` entry colours a light belonging to no block, entity or item in particular. The only one is `burning`, the flames on any entity that is on fire, which outranks everything else about that entity.
+A `special` entry colours a light belonging to no block, entity or item in particular. The only one is `burning`, the flames on any entity that is on fire, which outranks everything else about that entity except an [entity provider](Java-API#entity-colours).
 
 ```json
 {
@@ -178,6 +178,8 @@ A mod may light the world through LambDynamicLights with no glowing block behind
 The target is `*` for every such light at once, or the fully qualified Java class name of one of them, which the mod that adds it will know. A named class takes precedence over `*`, and ties are settled by `priority` then load order.
 
 Only `color` and `priority` apply. A behaviour entry may not use `from_texture`, there being no model to read, and may not also carry `block`. Cycles are available here and occupy the same two slots.
+
+A beacon beam, whether from a placed beacon or one carried on a Sable sub-level, takes the colour of its stained glass: the colour the beam finally has after passing through all of it, blended the same way the beam itself is. A beam that passes through no glass takes the entry for `dev.lambdaurora.lambdynlights.api.behavior.BeaconLightBehavior`, which ships as `#80BFFF`, the same cold blue as the beacon block.
 
 ## Rejected entries
 
